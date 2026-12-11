@@ -139,7 +139,7 @@ object Spliterators {
     // JVM uses an arithmetic progression, incrementing factor with each split.
     private var trySplitsMultiplier = 1L // a Long to ease overflow checking
 
-    def characteristics(): Int = additionalCharacteristics
+    def characteristics(): Int = maybeSetSizedCharacteristics(additionalCharacteristics)
 
     def estimateSize(): Long = remaining
 
@@ -191,7 +191,7 @@ object Spliterators {
     // JVM uses an arithmetic progression, incrementing factor with each split.
     private var trySplitsMultiplier = 1L // a Long to ease overflow checking
 
-    def characteristics(): Int = additionalCharacteristics
+    def characteristics(): Int = maybeSetSizedCharacteristics(additionalCharacteristics)
 
     def estimateSize(): Long = remaining
 
@@ -236,7 +236,7 @@ object Spliterators {
     // JVM uses an arithmetic progression, incrementing factor with each split.
     private var trySplitsMultiplier = 1L // a Long to ease overflow checking
 
-    def characteristics(): Int = additionalCharacteristics
+    def characteristics(): Int = maybeSetSizedCharacteristics(additionalCharacteristics)
 
     def estimateSize(): Long = remaining
 
@@ -281,7 +281,7 @@ object Spliterators {
     // JVM uses an arithmetic progression, incrementing factor with each split.
     private var trySplitsMultiplier = 1L // a Long to ease overflow checking
 
-    def characteristics(): Int = additionalCharacteristics
+    def characteristics(): Int = maybeSetSizedCharacteristics(additionalCharacteristics)
 
     def estimateSize(): Long = remaining
 
