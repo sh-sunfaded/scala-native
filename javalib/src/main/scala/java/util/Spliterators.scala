@@ -64,6 +64,16 @@ object Spliterators {
   private[util] def maskOn(characteristics: Int, mask: Int): Int =
     characteristics | mask
 
+  /* The constructors of the Abstract*Spliterator classes are specified to
+   * also report SUBSIZED when given SIZED. Add nothing else: in particular
+   * never add SIZED, since those spliterators are often of unknown size.
+   */
+  private def sizedImpliesSubsized(characteristics: Int): Int = {
+    if (isMaskSet(characteristics, Spliterator.SIZED))
+      maskOn(characteristics, Spliterator.SUBSIZED)
+    else characteristics
+  }
+
   private[util] def maybeSetSizedCharacteristics(characteristics: Int): Int = {
     if (isMaskSet(characteristics, Spliterator.CONCURRENT)) characteristics
     else maskOn(characteristics, sizedCharacteristicsMask)
@@ -139,7 +149,9 @@ object Spliterators {
     // JVM uses an arithmetic progression, incrementing factor with each split.
     private var trySplitsMultiplier = 1L // a Long to ease overflow checking
 
-    def characteristics(): Int = additionalCharacteristics
+    private val chars = sizedImpliesSubsized(additionalCharacteristics)
+
+    def characteristics(): Int = chars
 
     def estimateSize(): Long = remaining
 
@@ -191,7 +203,9 @@ object Spliterators {
     // JVM uses an arithmetic progression, incrementing factor with each split.
     private var trySplitsMultiplier = 1L // a Long to ease overflow checking
 
-    def characteristics(): Int = additionalCharacteristics
+    private val chars = sizedImpliesSubsized(additionalCharacteristics)
+
+    def characteristics(): Int = chars
 
     def estimateSize(): Long = remaining
 
@@ -236,7 +250,9 @@ object Spliterators {
     // JVM uses an arithmetic progression, incrementing factor with each split.
     private var trySplitsMultiplier = 1L // a Long to ease overflow checking
 
-    def characteristics(): Int = additionalCharacteristics
+    private val chars = sizedImpliesSubsized(additionalCharacteristics)
+
+    def characteristics(): Int = chars
 
     def estimateSize(): Long = remaining
 
@@ -281,7 +297,9 @@ object Spliterators {
     // JVM uses an arithmetic progression, incrementing factor with each split.
     private var trySplitsMultiplier = 1L // a Long to ease overflow checking
 
-    def characteristics(): Int = additionalCharacteristics
+    private val chars = sizedImpliesSubsized(additionalCharacteristics)
+
+    def characteristics(): Int = chars
 
     def estimateSize(): Long = remaining
 

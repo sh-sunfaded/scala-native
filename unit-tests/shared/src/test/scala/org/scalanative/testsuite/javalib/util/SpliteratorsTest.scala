@@ -1,5 +1,6 @@
 package org.scalanative.testsuite.javalib.util
 
+import java.util.function.{Consumer, DoubleConsumer, IntConsumer, LongConsumer}
 import java.util.{PrimitiveIterator, Spliterator, Spliterators}
 
 import org.junit.Assert._
@@ -1567,5 +1568,75 @@ class SpliteratorsTest {
       Long.MaxValue,
       spliter.estimateSize()
     )
+  }
+
+  /* Issue #5620: the constructors of the four abstract spliterators
+   * must report SUBSIZED whenever SIZED is given, and must not add
+   * either flag otherwise.
+   */
+
+  private def abstractSpliterators(
+      est: Long,
+      characteristics: Int
+  ): Seq[(String, Spliterator[_])] = Seq(
+    "AbstractSpliterator" ->
+      new Spliterators.AbstractSpliterator[Object](est, characteristics) {
+        def tryAdvance(action: Consumer[_ >: Object]): Boolean = false
+      },
+    "AbstractIntSpliterator" ->
+      new Spliterators.AbstractIntSpliterator(est, characteristics) {
+        def tryAdvance(action: IntConsumer): Boolean = false
+      },
+    "AbstractLongSpliterator" ->
+      new Spliterators.AbstractLongSpliterator(est, characteristics) {
+        def tryAdvance(action: LongConsumer): Boolean = false
+      },
+    "AbstractDoubleSpliterator" ->
+      new Spliterators.AbstractDoubleSpliterator(est, characteristics) {
+        def tryAdvance(action: DoubleConsumer): Boolean = false
+      }
+  )
+
+  private def checkAbstractSpliteratorCharacteristics(
+      est: Long,
+      flags: Int,
+      expected: Int
+  ): Unit = {
+    for ((name, spliter) <- abstractSpliterators(est, flags)) {
+      assertEquals(
+        s"${name} characteristics, flags 0x${flags.toHexString}",
+        expected,
+        spliter.characteristics()
+      )
+    }
+  }
+
+  @Test def abstractSpliteratorsUnsizedDoNotReportSized(): Unit = {
+    checkAbstractSpliteratorCharacteristics(Long.MaxValue, 0, 0)
+
+    val ordered = Spliterator.ORDERED
+    checkAbstractSpliteratorCharacteristics(Long.MaxValue, ordered, ordered)
+
+    val orderedNonNull = Spliterator.ORDERED | Spliterator.NONNULL
+    checkAbstractSpliteratorCharacteristics(
+      Long.MaxValue,
+      orderedNonNull,
+      orderedNonNull
+    )
+  }
+
+  @Test def abstractSpliteratorsSizedAlsoReportSubsized(): Unit = {
+    val flags = Spliterator.ORDERED | Spliterator.SIZED
+    val expected = flags | Spliterator.SUBSIZED
+
+    checkAbstractSpliteratorCharacteristics(0L, flags, expected)
+    checkAbstractSpliteratorCharacteristics(0L, expected, expected)
+  }
+
+  @Test def abstractSpliteratorsConcurrentSizedAlsoReportSubsized(): Unit = {
+    val flags = Spliterator.CONCURRENT | Spliterator.SIZED
+    val expected = flags | Spliterator.SUBSIZED
+
+    checkAbstractSpliteratorCharacteristics(0L, flags, expected)
   }
 }
