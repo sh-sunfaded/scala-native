@@ -951,7 +951,7 @@ class Phaser(_parent: Phaser, _parties: Int) {
    *  @return
    *    the phase number, or a negative value if terminated
    */
-  def getPhase(): Int =
+  final def getPhase(): Int =
     (root.stateAtomic.get() >>> PHASE_SHIFT).toInt
 
   /* Returns the number of parties registered at this phaser.
